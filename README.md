@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GünlükVird"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>GünlükVird.50</title>
+<title>GünlükVird.53</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,600&family=Noto+Naskh+Arabic:wght@400;500&display=swap">
@@ -810,7 +810,6 @@
       }
     }
     li.appendChild(r);
-    if (ALT_T[item.id]) { var ts = el('div', 'targetrow'); ts.appendChild(el('span', null, 'Adet:')); ts.appendChild(targetSwitch(item)); li.appendChild(ts); }
     return li;
   }
 
@@ -1098,6 +1097,26 @@
     return li;
   }
   function progKey(item) { return CUMUL[item.id] ? 'cum' : today; }
+  var ACX = null;
+  function beep(freq, dur) {
+    try {
+      if (!ACX) ACX = new (window.AudioContext || window.webkitAudioContext)();
+      if (ACX.state === 'suspended') ACX.resume();
+      var o = ACX.createOscillator(), g = ACX.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.value = 0.0001;
+      o.connect(g); g.connect(ACX.destination);
+      var t0 = ACX.currentTime;
+      g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+  function countdownBeep(remaining) {
+    if (remaining === 3) beep(520, 0.12);
+    else if (remaining === 2) beep(620, 0.12);
+    else if (remaining === 1) beep(760, 0.18);
+  }
   function bump(item, li, curEl) {
     if (busy[item.id]) return;
     var p = state.prog[progKey(item)] = state.prog[progKey(item)] || {};
@@ -1110,6 +1129,7 @@
     p[item.id] = n;
     curEl.textContent = fmt(n);
     save();
+    countdownBeep(item.target - n);
   }
 
   function removeItem(id) {
@@ -1184,16 +1204,16 @@ Sonra Ayet-el Kürsî 7 defa okunur. Her okuyuşta sırayla: ön, sağ, arka, so
 
 Kayıtta anlatılan hatıra: 1959 imtihanı için yola çıkan talebelere "Yâ Rabbî, zatının, sıfatının, esmanın ve ef'âlinin hudutsuzluğu hakkı için, Yâ Hâfızu hıfzına min külli kazâin ve belâin, lâ havle ve lâ kuvvete illâ billâh" denmesi öğütlenmiş; evine dönünceye kadar Allah'ın hıfzında kalınacağı söylenmiş.`, note: `4 ve 5. maddenin tam metni ses kaydından net anlaşılmadı. Yazılı halini gönderirsen eklerim. Diğer maddeleri de bir kaynaktan kontrol et.` },
     { t: `Niyet ve şükür`, tr: `Ya Zatının, sıfatının, esmanın, efalinin hudutsuzca şükürler olsun.` },
-    { t: `Ya Tevvab`, n: `×409`, ar: `يَا تَوَّابُ`, tr: `Yâ Tevvâb`, mean: `Tövbeleri çok kabul eden Allah'ım.` },
-    { t: `Fatiha Suresi`, ar: `بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ\nالرَّحْمَٰنِ الرَّحِيمِ\nمَالِكِ يَوْمِ الدِّينِ\nإِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ\nاهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ\nصِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ`, tr: `Bismillâhirrahmânirrahîm.\nElhamdü lillâhi rabbil-âlemîn.\nEr-rahmânir-rahîm.\nMâliki yevmid-dîn.\nİyyâke na'büdü ve iyyâke nesta'în.\nİhdinas-sırâtal-müstakîm.\nSırâtallezîne en'amte aleyhim ğayril-mağdûbi aleyhim ve led-dâllîn.`, mean: `Rahman ve Rahim olan Allah'ın adıyla.\nHamd, âlemlerin Rabbi Allah'a mahsustur.\nO, Rahman'dır, Rahim'dir.\nDin gününün sahibidir.\nYalnız sana kulluk eder, yalnız senden yardım dileriz.\nBizi doğru yola ilet.\nKendilerine nimet verdiklerinin yoluna; gazaba uğrayanların ve sapıkların yoluna değil.`, note: `Her Li-ilafi'den önce 7 defa okunur.` },
-    { t: `Li-ilafi (Kureyş Suresi)`, n: `×21`, ar: `لِإِيلَافِ قُرَيْشٍ\nإِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ\nفَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ\nالَّذِي أَطْعَمَهُمْ مِنْ جُوعٍ وَآمَنَهُمْ مِنْ خَوْفٍ`, tr: `Li-îlâfi Kureyş.\nÎlafihim rıhleteiş-şitâi ves-sayf.\nFelya'büdû rabbe hâzel-beyt.\nEllezî et'amehum min cû'in ve âmenehum min havf.`, mean: `Kureyş'e alışkanlık verdiği için; onlara kış ve yaz yolculuğunda alışkanlık verdiği için; onlar bu evin Rabbine kulluk etsinler.\nO ki onları açlıktan doyurdu ve korkudan emin kıldı.`, note: `Sabah ve akşam namazından sonra ayrı ayrı 21 defa. Her birinden önce 7 Fatiha.` },
-    { t: `İhlas Suresi`, n: `×100`, ar: `قُلْ هُوَ اللَّهُ أَحَدٌ\nاللَّهُ الصَّمَدُ\nلَمْ يَلِدْ وَلَمْ يُولَدْ\nوَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ`, tr: `Kul hüvallâhü ehad.\nAllâhüs-samed.\nLem yelid ve lem yûled.\nVe lem yekün lehû küfüven ehad.`, mean: `De ki: O Allah birdir.\nAllah sameddir (her şey O'na muhtaçtır, O hiçbir şeye muhtaç değildir).\nDoğurmamış ve doğurulmamıştır.\nHiçbir şey O'na denk değildir.` },
-    { t: `İstiğfar`, n: `×100`, ar: `أَسْتَغْفِرُ اللَّهَ`, tr: `Estağfirullâh`, mean: `Allah'tan bağışlanma dilerim.`, note: `İstiğfar hatmi 1001 defa: Estağfirullâhel azîm ve etûbü ileyh. Uzun hali: Estağfirullâhel-azîm ellezî lâ ilâhe illâ hüvel-hayyel-kayyûme ve etûbü ileyh.` },
-    { t: `Salavat-ı şerife`, n: `×100`, ar: `اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ`, tr: `Allâhümme salli alâ seyyidinâ Muhammedin ve alâ âli seyyidinâ Muhammed.`, mean: `Allah'ım, efendimiz Muhammed'e ve âline salat eyle.`, note: `Hocanızın öğrettiği salavat biçimi farklıysa ona uyun, adet aynı kalır.` },
-    { t: `La ilahe illallah`, n: `×100`, ar: `لَا إِلَٰهَ إِلَّا اللَّهُ`, tr: `Lâ ilâhe illâllâh`, mean: `Allah'tan başka ilah yoktur.`, note: `Kelime-i Tevhid hatmi: 70.000 defa okunur. 99 defa okunduktan sonra 100.cü de “Lâ ilâhe illallah Muhammedün Resûlullah” denir. Haftada 2000 olması için günde en az 400.` },
-    { t: `Sübhaneke duası`, n: `×100`, ar: `سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَٰهَ غَيْرُكَ`, tr: `Sübhâneke Allâhümme ve bihamdik ve tebârekesmük ve teâlâ ceddük ve lâ ilâhe ğayrük.`, mean: `Allah'ım! Seni her türlü eksiklikten uzak tutar, sana hamd ederim. Senin adın mubarektir, şanın yücedir, senden başka ilah yoktur.` },
-    { t: `Besmele-i şerife`, n: `×786`, ar: `بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ`, tr: `Bismillâhirrahmânirrahîm`, mean: `Rahman ve Rahim olan Allah'ın adıyla.` },
-    { t: `Vela havle vela kuvvete`, n: `×100`, ar: `لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ`, tr: `Lâ havle ve lâ kuvvete illâ billâhil-alîyyil-azîm`, mean: `Güç ve kuvvet ancak yüce ve büyük olan Allah'tandır.`, note: `Başında ve sonunda 100 Salavat-ı şerife ile 100 adet. Tek başına (münferit) okunacaksa başında ve sonunda Salavat-ı şerife ile 500 adet.` },
+    { t: `Ya Tevvab`, n: `×409`, ar: `يَا تَوَّابُ`, tr: `Yâ Tevvâb`, mean: `Tövbeleri çok kabul eden Allah'ım.` },
+    { t: `Fatiha Suresi`, ar: `بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ\nالرَّحْمَٰنِ الرَّحِيمِ\nمَالِكِ يَوْمِ الدِّينِ\nإِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ\nاهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ\nصِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ`, tr: `Bismillâhirrahmânirrahîm.\nElhamdü lillâhi rabbil-âlemîn.\nEr-rahmânir-rahîm.\nMâliki yevmid-dîn.\nİyyâke na'büdü ve iyyâke nesta'în.\nİhdinas-sırâtal-müstakîm.\nSırâtallezîne en'amte aleyhim ğayril-mağdûbi aleyhim ve led-dâllîn.`, mean: `Rahman ve Rahim olan Allah'ın adıyla.\nHamd, âlemlerin Rabbi Allah'a mahsustur.\nO, Rahman'dır, Rahim'dir.\nDin gününün sahibidir.\nYalnız sana kulluk eder, yalnız senden yardım dileriz.\nBizi doğru yola ilet.\nKendilerine nimet verdiklerinin yoluna; gazaba uğrayanların ve sapıkların yoluna değil.`, note: `Her Li-ilafi'den önce 7 defa okunur.` },
+    { t: `Li-ilafi (Kureyş Suresi)`, n: `×21`, ar: `لِإِيلَافِ قُرَيْشٍ\nإِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ\nفَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ\nالَّذِي أَطْعَمَهُمْ مِنْ جُوعٍ وَآمَنَهُمْ مِنْ خَوْفٍ`, tr: `Li-îlâfi Kureyş.\nÎlafihim rıhleteiş-şitâi ves-sayf.\nFelya'büdû rabbe hâzel-beyt.\nEllezî et'amehum min cû'in ve âmenehum min havf.`, mean: `Kureyş'e alışkanlık verdiği için; onlara kış ve yaz yolculuğunda alışkanlık verdiği için; onlar bu evin Rabbine kulluk etsinler.\nO ki onları açlıktan doyurdu ve korkudan emin kıldı.`, note: `Sabah ve akşam namazından sonra ayrı ayrı 21 defa. Her birinden önce 7 Fatiha.` },
+    { t: `İhlas Suresi`, n: `×100`, ar: `قُلْ هُوَ اللَّهُ أَحَدٌ\nاللَّهُ الصَّمَدُ\nلَمْ يَلِدْ وَلَمْ يُولَدْ\nوَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ`, tr: `Kul hüvallâhü ehad.\nAllâhüs-samed.\nLem yelid ve lem yûled.\nVe lem yekün lehû küfüven ehad.`, mean: `De ki: O Allah birdir.\nAllah sameddir (her şey O'na muhtaçtır, O hiçbir şeye muhtaç değildir).\nDoğurmamış ve doğurulmamıştır.\nHiçbir şey O'na denk değildir.` },
+    { t: `İstiğfar`, n: `×100`, ar: `أَسْتَغْفِرُ اللَّهَ`, tr: `Estağfirullâh`, mean: `Allah'tan bağışlanma dilerim.`, note: `İstiğfar hatmi 1001 defa: Estağfirullâhel azîm ve etûbü ileyh. Uzun hali: Estağfirullâhel-azîm ellezî lâ ilâhe illâ hüvel-hayyel-kayyûme ve etûbü ileyh.` },
+    { t: `Salavat-ı şerife`, n: `×100`, ar: `اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ`, tr: `Allâhümme salli alâ seyyidinâ Muhammedin ve alâ âli seyyidinâ Muhammed.`, mean: `Allah'ım, efendimiz Muhammed'e ve âline salat eyle.`, note: `Hocanızın öğrettiği salavat biçimi farklıysa ona uyun, adet aynı kalır.` },
+    { t: `La ilahe illallah`, n: `×100`, ar: `لَا إِلَٰهَ إِلَّا اللَّهُ`, tr: `Lâ ilâhe illâllâh`, mean: `Allah'tan başka ilah yoktur.`, note: `Kelime-i Tevhid hatmi: 70.000 defa okunur. 99 defa okunduktan sonra 100.cü de “Lâ ilâhe illallah Muhammedün Resûlullah” denir. Haftada 2000 olması için günde en az 400.` },
+    { t: `Sübhaneke duası`, n: `×100`, ar: `سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَٰهَ غَيْرُكَ`, tr: `Sübhâneke Allâhümme ve bihamdik ve tebârekesmük ve teâlâ ceddük ve lâ ilâhe ğayrük.`, mean: `Allah'ım! Seni her türlü eksiklikten uzak tutar, sana hamd ederim. Senin adın mubarektir, şanın yücedir, senden başka ilah yoktur.` },
+    { t: `Besmele-i şerife`, n: `×786`, ar: `بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ`, tr: `Bismillâhirrahmânirrahîm`, mean: `Rahman ve Rahim olan Allah'ın adıyla.` },
+    { t: `Vela havle vela kuvvete`, n: `×100`, ar: `لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ`, tr: `Lâ havle ve lâ kuvvete illâ billâhil-alîyyil-azîm`, mean: `Güç ve kuvvet ancak yüce ve büyük olan Allah'tandır.`, note: `Başında ve sonunda 100 Salavat-ı şerife ile 100 adet. Tek başına (münferit) okunacaksa başında ve sonunda Salavat-ı şerife ile 500 adet.` },
     { t: `Ahzâb duası`, n: `sabah sünneti`, ar: `اللَّهُمَّ مُنْزِلَ الْكِتَابِ سَرِيعَ الْحِسَابِ اهْزِمِ الْأَحْزَابَ\nاللَّهُمَّ اهْزِمْهُمْ وَانْصُرْنَا عَلَيْهِمْ وَزَلْزِلْهُمْ\nاللَّهُمَّ يَا مُجِيبَ الْمُضْطَرِّينَ وَيَا صَرِيخَ الْمَكْرُوبِينَ اكْشِفْ عَنَّا هَمَّنَا وَغَمَّنَا وَكُرُوبَنَا فَإِنَّكَ تَرَى مَا نَزَلَ بِنَا وَبِالْمُؤْمِنِينَ جَمِيعًا\nاللَّهُمَّ اسْتُرْ عَوْرَاتِنَا وَآمِنْ رَوْعَاتِنَا يَا أَكْرَمَ الْأَكْرَمِينَ وَيَا أَرْحَمَ الرَّاحِمِينَ\nبِحَقِّ اسْمِكَ الْعَظِيمِ الْأَعْظَمِ وَبِمَعَاقِدِ الْعِزِّ مِنْ عَرْشِكَ وَمُنْتَهَى الرَّحْمَةِ مِنْ كِتَابِكَ وَمُنْتَهَى الْفَضْلِ فِي نَبِيِّكَ الرَّحْمَةِ وَبِحَقِّ حُبِّ ذَاتِكَ\nاللَّهُمَّ بِحُبِّ ذَاتِكَ تَحَصَّنَّا يَا اللَّهُ يَا لَا إِلَهَ إِلَّا اللَّهُ سَيِّدُنَا مُحَمَّدٌ رَسُولُ اللَّهِ حَقًّا وَصِدْقًا\nاللَّهُمَّ شَفِّعْهُ فِينَا بِجَاهِهِ عِنْدَكَ إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ\nلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ`, tr: `Allâhümme münzilel kitâbi serî'al hisâb, ihzimil ahzâb. Allâhümmehzimhüm ve ensurnâ aleyhim ve zelzilhüm. Allâhümme yâ mücîbel mudtarrîn ve yâ sarîhal mekrûbîn, ikşif annâ hemmenâ ve gammenâ ve kürbetenâ fe innke terâ mâ nezele binâ ve bil mü'minîne cemî'â. Allâhümmestür avrâtinâ ve âmin ravâtinâ yâ ekramel ekramîn ve yâ erhamer râhimîn, bi hakkı ismikel azîmil a'zam ve bi me'âkıdil izzi min arşik ve müntehar rahmeti min kitâbik ve müntehel fadli fî nebiyyikerrahme, ve bi hakkı hubbi zâtik. Allâhümme bi hubbi zâtike tahassanâ yâ Allah lâ ilâhe illallah seyyidinâ Muhammedün resûlullâhi hakkan ve sıdkan. Allâhümme şeffi'hu fînâ bi câhihî indek. İnneke alâ külli şey'in kadîr. Lâ havle ve lâ kuvvete illâ billâhil aliyyil azîm.`, mean: `Allah'ım! Ey Kitab'ı indiren, hesabı çabuk gören! Düşman toplulukları bozguna uğrat. Allah'ım, onları yenilgiye uğrat, bize onlara karşı yardım et ve onları sarsıp titret. Allah'ım! Ey darda kalanların duasına cevap veren, ey sıkıntıya düşenlerin feryadına yetişen! Bizden tasamızı, kederimizi ve sıkıntımızı gider; sen bize ve bütün müminlere gelen her şeyi görürsün. Allah'ım! Ayıplarımızı ört, korkularımızı gider, bizi emniyette kıl; ey ikramı en bol olan, ey merhametlilerin en merhametlisi! Büyük ismin hakkı için, Arş'ın izzet ve kudret kaynaklarının hakkı için, Kitabındaki rahmetin zirvesi ve Peygamberindeki fazlın nihayeti hakkı için, Zâtını sevmenin hakkı için, Allah'ım! “Lâ ilâhe illallah, Seyyidimiz Muhammed Allah'ın Resûlüdür” hakkı için: Allah'ım! Onu katındaki mevkii hürmetine bizim hakkımızda şefaatçi kıl. Şüphesiz sen her şeye kadirsin. Güç ve kuvvet ancak yüce ve büyük Allah'ındır.`, note: `Sabah namazının sünnetinde (2. rekatta Nasr'dan Nâs'a kadar okunduktan sonra) kunut tekbiri aldıktan sonra okunur. Arapçası kâğıttan. Okunuş ve anlam serbest çeviridir, bilen birine kontrol ettirin.` },
     { t: `Bela ve musibetlerden muhafaza duası`, n: `×3 veya ×129 sabah-akşam`, ar: `بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ\nأَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ كُلِّهَا مِنْ شَرِّ مَا خَلَقَ`, tr: `Bismillâhillezî lâ yedurru me'asmihî şey'un fîl-ardı ve lâ fîs-semâi ve hüves-semîul-alîm.\nE'ûzü bi-kelimâtillâhit-tâmmâti küllihâ min şerri mâ halak.`, mean: `Yerde ve gökte, adıyla birlikte hiçbir şeyin zarar veremediği Allah'ın adıyla. O işiten ve bilendir.\nAllah'ın yarattığı şeylerin şerrinden, O'nun eksiksiz sözleriyle sığınırım.`, note: `Sabah ve akşam 3 defa okunur, istenirse 129 defa.` },
     { t: `Afet duası`, n: `sabah-akşam`, ar: `اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ عَلَيْكَ تَوَكَّلْتُ وَأَنْتَ رَبُّ الْعَرْشِ الْعَظِيمِ\nلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ\nمَا شَاءَ اللَّهُ كَانَ وَمَا لَمْ يَشَأْ لَمْ يَكُنْ\nأَعْلَمُ أَنَّ اللَّهَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ\nوَأَنَّ اللَّهَ قَدْ أَحَاطَ بِكُلِّ شَيْءٍ عِلْمًا\nوَأَحْصَى كُلَّ شَيْءٍ عَدَدًا\nاللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ نَفْسٍ وَمِنْ شَرِّ كُلِّ دَابَّةٍ أَنْتَ آخِذٌ بِنَاصِيَتِهَا إِنَّ رَبِّي عَلَى صِرَاطٍ مُسْتَقِيمٍ`, tr: `Allahümme ente rabbi la ilahe illa ente aleyke tevekkeltü ve ente rabbul arşil azim la havle ve la kuvvete illa billahil aliyyil azim maşaallahu kane vema lem yeşe' lem yekün a'lemü ennallahe ala külli şeyin kadiyr ve ennallahe gad ehâda bi külli şey in ilma ve ahsaa külle şey in adedaa allahümme inni euzü bike min şerri nefsi ve min şerri külli daabbetin ente âhizun bi nasiyetiha inne rabbi ala sırâdın mustakim`, mean: `Allah'ım! Sen benim Rabbimsin, senden başka ilah yoktur. Sana dayandım, sen yüce Arş'ın Rabbisin. Güç ve kuvvet ancak yüce ve büyük Allah'ındır. Allah ne dilerse olur, dilemediği olmaz. Bilirim ki Allah her şeye kadirdir; ilmiyle her şeyi kuşatmış ve her şeyi tek tek saymıştır. Allah'ım! Nefsimin şerrinden ve alnından tutup yönettiğin her canlının şerrinden sana sığınırım. Şüphesiz Rabbim dosdoğru yol üzerindedir.`, note: `Sabah 3 defa, akşam 3 defa okunur.` },
@@ -1401,7 +1421,7 @@ Kayıtta anlatılan hatıra: 1959 imtihanı için yola çıkan talebelere "Yâ R
       if (CUMUL[it.id]) { p[it.id] = it.target; save(); } else { delete p[it.id]; }
       toggle(it.id, null);
       setDuas(false); activeItem = null;
-    } else { p[it.id] = n; save(); }
+    } else { p[it.id] = n; save(); countdownBeep(it.target - n); }
     refreshSide();
   }
   function setFilter(titles, item) {
@@ -1489,7 +1509,7 @@ Kayıtta anlatılan hatıra: 1959 imtihanı için yola çıkan talebelere "Yâ R
     render();
   }
   function showCust() {
-    custForm.hidden = citySel.value !== CUSTOM;
+    custForm.hidden = true;
     if (custom) { $('custLat').value = String(custom.lat); $('custLon').value = String(custom.lon); }
   }
   showCust();
